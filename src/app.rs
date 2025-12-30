@@ -1,5 +1,7 @@
 use std::fs::File;
 
+use ratatui::layout::Rect;
+
 use crate::editor;
 
 pub enum CurrentScreen {
@@ -14,6 +16,7 @@ pub struct App {
     // File editing
     pub editors: Vec<HexEditorState>,
     pub selected_editor_idx: Option<usize>,
+    pub command_line: Option<CommandLineState>,
 
     // Exit Flag. When true, the app will exit.
     pub exit: bool,
@@ -24,6 +27,12 @@ pub struct HexEditorState {
     pub file_content: Option<Vec<u8>>,
     pub scroll: i32,
     pub cursor: usize,
+    pub area: Option<Rect>,
+}
+
+pub struct CommandLineState {
+    pub command: String,
+    pub cursor_position: usize,
 }
 
 impl Default for HexEditorState {
@@ -33,6 +42,8 @@ impl Default for HexEditorState {
             file_content: None,
             scroll: 0,
             cursor: 0,
+            area: None,
+
         }
     }
 }
@@ -43,6 +54,7 @@ impl HexEditorState {
             file_content: Some(content),
             scroll: 0,
             cursor: 0,
+            area: None,
         }
     }
 }
@@ -53,6 +65,7 @@ impl App {
             current_screen: CurrentScreen::Main,
             selected_editor_idx: None,
             editors: Vec::new(),
+            command_line: None,
             exit: false,
         }
     }
@@ -75,7 +88,7 @@ impl App {
     pub fn scroll_current_editor(&mut self, delta: i32) {
         if let Some(idx) = self.selected_editor_idx {
             if let Some(editor_state) = self.editors.get_mut(idx) {
-                editor_state.scroll = (editor_state.scroll + delta).max(0);
+                editor_state.scroll = editor_state.scroll.saturating_add(delta).min(0);
             }
         }
     }
@@ -91,6 +104,44 @@ impl App {
                 editor_state.cursor = new_cursor;
             }
         }
+    }
+
+    pub fn move_to_current_editor(&mut self, position: usize) {
+        if let Some(idx) = self.selected_editor_idx {
+            if let Some(editor_state) = self.editors.get_mut(idx) {
+                editor_state.cursor = position;
+            }
+        }
+    }
+
+    pub fn open_command_line(&mut self) {
+        self.command_line = Some(CommandLineState {
+            command: String::new(),
+            cursor_position: 0,
+        });
+    }
+
+    pub fn close_command_line(&mut self) {
+        self.command_line = None;
+    }
+
+    /**
+     * Finds the first occurrence of the query string in the current editor's content.
+     * Returns the index of the first occurrence, or None if not found.
+     */
+    pub fn find_current_editor(&self, query: &str) -> Option<usize> {
+        if let Some(idx) = self.selected_editor_idx {
+            if let Some(editor_state) = self.editors.get(idx) {
+                if let Some(content) = &editor_state.file_content {
+                    for (i, &byte) in content.iter().enumerate() {
+                        if byte as char == query.chars().next().unwrap() {
+                            return Some(i);
+                        }
+                    }
+                }
+            }
+        }
+        None
     }
 
 

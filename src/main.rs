@@ -94,6 +94,23 @@ where
                 if mouse.kind == event::MouseEventKind::ScrollUp {
                     app.scroll_current_editor(1);
                 }
+                if mouse.kind == event::MouseEventKind::Down(MouseButton::Left) {
+                    // Calculate the clicked byte
+                    if let Some(editor_idx) = app.selected_editor_idx {
+                        let editor_state: &mut app::HexEditorState = &mut app.editors[editor_idx];
+                        // For simplicity, assume each byte is represented by 3 characters (2 hex digits + 1 space)
+                        // and the hex view starts at (1,1) in the terminal
+                        let x: u16 = mouse.column;
+                        let y: u16 = mouse.row;
+                        let bytes_per_row: u16 =  (terminal.size()?.width) / 3;
+                        let clicked_byte: usize = ((y as usize) * (2 as usize)) + ((x as usize) / 3);
+                        if let Some(content) = &editor_state.file_content {
+                            if clicked_byte < content.len() {
+                                editor_state.cursor = clicked_byte;
+                            }
+                        }
+                    }
+                }
             }
             _ => {}
         }
