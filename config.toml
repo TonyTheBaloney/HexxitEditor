@@ -1,0 +1,14 @@
+[keymap]
+"Ctrl-q" = "Quit"
+"Up" = "MoveUp"
+"Down" = "MoveDown"
+"Left" = "MoveLeft"
+"Right" = "MoveRight"
+"Enter" = "Execute"
+"Ctrl-e" = "OpenCommandBar"
+
+[styles]
+normal_fg = "White"
+normal_bg = "Black"
+selected_fg = "Green"
+selected_bg = "Black"

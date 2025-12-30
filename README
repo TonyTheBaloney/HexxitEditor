@@ -1,0 +1,4 @@
+# Hexxit
+A Hex Editor based on Micro, written in Rust.
+
+This is meant to be to be an editor with a similar style to Micro, and similar to Windows based text editors.
